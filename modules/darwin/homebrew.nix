@@ -9,13 +9,7 @@
     };
 
     taps = [ ];
-    # Phase 3（シェルと dotfiles の移行）で削除する一時的なもの
-    brews = [
-      "chezmoi"
-      "mise"
-      "sheldon"
-      "zoxide"
-    ];
+    brews = [ ];
 
     casks = [
       "adobe-creative-cloud"
