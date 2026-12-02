@@ -44,8 +44,7 @@ in
       if [ -e ${nixDaemonSh} ]; then . ${nixDaemonSh}; fi
       # 非対話（ssh のコマンド実行など）でも mise のランタイムを使えるようにする
       [[ -o interactive ]] || path=("$HOME/.local/share/mise/shims" $path)
-    '';
-    profileExtra = ''
+      # Swift（swiftly）。非対話のシェルでも使えるよう .zshenv で読む
       if [ -f "$HOME/.local/share/swiftly/env.sh" ]; then . "$HOME/.local/share/swiftly/env.sh"; fi
     '';
   };
