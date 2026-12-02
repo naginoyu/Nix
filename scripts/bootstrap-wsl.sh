@@ -23,6 +23,7 @@ else
   git clone "$REPO_URL" "$DOTFILES_DIR"
 fi
 
+# shellcheck disable=SC1091
 CODENAME="$(. /etc/os-release && echo "$VERSION_CODENAME")"
 ARCH="$(dpkg --print-architecture)"
 
