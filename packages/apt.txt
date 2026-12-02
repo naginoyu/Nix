@@ -1,0 +1,35 @@
+# WSL で apt に残すもの（CLI は Nix へ。AGENTS.md の「パッケージをどこに追加するか」の 7）
+# bootstrap-wsl.sh が apt-get install する
+
+# Nix 導入前のブートストラップと、ビルドの基本
+build-essential
+ca-certificates
+curl
+git
+unzip
+
+# ログインシェル（/etc/shells に載っている必要がある。設定は home-manager）
+zsh
+
+# Docker Engine (download.docker.com)
+docker-ce
+docker-ce-cli
+containerd.io
+docker-buildx-plugin
+docker-compose-plugin
+
+# Tailscale (pkgs.tailscale.com)
+tailscale
+
+# Swift（swiftly）と xtool のビルド・実行に必要なもの
+gnupg2
+libcurl4-openssl-dev
+libpython3-dev
+libxml2-dev
+libncurses-dev
+libz3-dev
+pkg-config
+zlib1g-dev
+libfuse2t64
+usbmuxd
+libimobiledevice-utils

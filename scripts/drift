@@ -1,2 +1,260 @@
 #!/usr/bin/env bash
-echo "drift: not implemented yet"
+# 宣言（このリポジトリ）と、マシンの実際の状態の差分を表示する。旧 envdiff の後継。
+#   drift             差分を表示（+ = マシンにだけある / - = 宣言にだけある / ! = 注意）
+#   drift --outdated  更新できるものも表示する
+# 実行: nix run ~/Developer/Nix#drift  または  ~/Developer/Nix/scripts/drift
+set -euo pipefail
+
+DOTFILES_DIR="${DOTFILES_DIR:-$HOME/Developer/Nix}"
+OUTDATED=0
+for a in "$@"; do
+  case "$a" in
+    --outdated) OUTDATED=1 ;;
+    -h | --help)
+      echo "usage: drift [--outdated]"
+      echo "  + = マシンにだけある / - = 宣言にだけある / ! = 注意"
+      exit 0
+      ;;
+    *)
+      echo "unknown option: $a" >&2
+      exit 2
+      ;;
+  esac
+done
+
+if [ -t 1 ]; then
+  B=$'\033[1m' G=$'\033[32m' R=$'\033[31m' Y=$'\033[33m' N=$'\033[0m'
+else
+  B='' G='' R='' Y='' N=''
+fi
+
+DRIFT=0
+section() { printf '\n%s[%s]%s\n' "$B" "$1" "$N"; }
+ok() { echo "  ok"; }
+note() {
+  DRIFT=1
+  printf '  %s! %s%s\n' "$Y" "$1" "$N"
+}
+lines() { sed -e 's/[[:space:]]*$//' -e '/^$/d' | sort -u; }
+manifest() {
+  local f
+  for f in "$@"; do
+    if [ -f "$f" ]; then grep -vE '^[[:space:]]*(#|$)' "$f" || true; fi
+  done | lines
+}
+
+# compare <宣言の一覧> <実際の一覧>
+compare() {
+  local declared actual added removed
+  declared="$(printf '%s\n' "$1" | lines)"
+  actual="$(printf '%s\n' "$2" | lines)"
+  added="$(comm -13 <(printf '%s\n' "$declared") <(printf '%s\n' "$actual") | sed '/^$/d')"
+  removed="$(comm -23 <(printf '%s\n' "$declared") <(printf '%s\n' "$actual") | sed '/^$/d')"
+  if [ -z "$added$removed" ]; then
+    ok
+    return
+  fi
+  DRIFT=1
+  if [ -n "$added" ]; then printf '%s\n' "$added" | sed "s/^/  ${G}+ /;s/\$/${N}/"; fi
+  if [ -n "$removed" ]; then printf '%s\n' "$removed" | sed "s/^/  ${R}- /;s/\$/${N}/"; fi
+}
+
+case "$(uname -s)" in
+  Darwin)
+    OS=darwin
+    HOST="$(scutil --get LocalHostName)"
+    CFG="darwinConfigurations.\"$HOST\".config"
+    APPLY="c: let h = c.home-manager.users.\"$USER\"; in {
+      brews = map (b: b.name) c.homebrew.brews;
+      casks = map (b: b.name) c.homebrew.casks;
+      manual = map (a: a.path) c.my.manualApps;
+      installers = h.my.installers;
+      mise = h.programs.mise.globalConfig.tools or { };
+    }"
+    ;;
+  Linux)
+    OS=linux
+    HOST="$(hostname)"
+    CFG="homeConfigurations.\"$USER@$HOST\".config"
+    APPLY='c: {
+      installers = c.my.installers;
+      mise = c.programs.mise.globalConfig.tools or { };
+    }'
+    ;;
+  *)
+    echo "unsupported OS" >&2
+    exit 1
+    ;;
+esac
+
+echo "宣言を評価しています（$CFG）..."
+DECL="$(nix eval --json "$DOTFILES_DIR#$CFG" --apply "$APPLY")"
+declared() { jq -r "$1" <<<"$DECL"; }
+
+# --- Homebrew（Mac） -------------------------------------------------------------
+if [ "$OS" = darwin ]; then
+  section "Homebrew formula (modules/darwin/homebrew.nix)"
+  compare "$(declared '.brews[]')" "$(brew leaves --installed-on-request 2>/dev/null)"
+
+  section "Homebrew cask (modules/darwin/homebrew.nix)"
+  compare "$(declared '.casks[]')" "$(brew list --cask 2>/dev/null)"
+
+  section "/Applications (cask + App Store + modules/darwin/manual-apps.nix)"
+  cask_apps="$(brew info --cask --installed --json=v2 2>/dev/null |
+    jq -r '.casks[].artifacts[]? | objects | .app? // empty | .[] | if type == "string" then . else (.target // empty | split("/") | last) end')"
+  known="$(
+    {
+      printf '%s\n' "$cask_apps"
+      declared '.manual[]'
+      echo "Safari.app"
+      echo "Utilities"
+    } | lines
+  )"
+  actual=""
+  for app in /Applications/*; do
+    name="$(basename "$app")"
+    # App Store のアプリ（masApps）
+    if [ -d "$app/Contents/_MASReceipt" ]; then continue; fi
+    actual+="$name"$'\n'
+  done
+  extra="$(comm -13 <(printf '%s\n' "$known") <(printf '%s\n' "$actual" | lines) | sed '/^$/d')"
+  missing="$(comm -23 <(declared '.manual[]' | lines) <(printf '%s\n' "$actual" | lines) | sed '/^$/d')"
+  if [ -z "$extra$missing" ]; then
+    ok
+  else
+    DRIFT=1
+    if [ -n "$extra" ]; then printf '%s\n' "$extra" | sed "s/^/  ${G}+ /;s/\$/${N}  (cask か manual-apps.nix に追加)/"; fi
+    if [ -n "$missing" ]; then printf '%s\n' "$missing" | sed "s/^/  ${R}- /;s/\$/${N}  (manual-apps.nix にあるが未導入)/"; fi
+  fi
+fi
+
+# --- apt（WSL） ----------------------------------------------------------------
+if [ "$OS" = linux ]; then
+  section "apt (packages/apt.txt)"
+  state_base="${XDG_STATE_HOME:-$HOME/.local/state}/nix-dotfiles/apt-base.txt"
+  # 初期パッケージは除外するが、apt.txt に書いたものは除外しない
+  base="$(comm -23 <({
+    manifest "$DOTFILES_DIR/packages/apt-base.txt"
+    if [ -f "$state_base" ]; then cat "$state_base"; fi
+  } | lines) <(manifest "$DOTFILES_DIR/packages/apt.txt"))"
+  compare "$(manifest "$DOTFILES_DIR/packages/apt.txt")" \
+    "$(comm -23 <(apt-mark showmanual | lines) <(printf '%s\n' "$base" | lines))"
+fi
+
+# --- mise ---------------------------------------------------------------------
+section "mise (programs.mise.globalConfig.tools)"
+mise_json="$(cd "$HOME" && mise ls --json 2>/dev/null || echo '{}')"
+mise_drift="$(jq -r --argjson decl "$(declared '.mise')" '
+  to_entries[] | .key as $t | .value[] |
+  if (.installed and (.source | not)) then
+    "+ \($t)@\(.version)  (グローバルの宣言に無い。プロジェクトの mise.toml で使っていれば問題なし)"
+  elif ((.installed | not) and ($decl | has($t))) then
+    "- \($t)@\(.requested_version // .version)  (未インストール: mise install)"
+  else empty end' <<<"$mise_json")"
+if [ -n "$mise_drift" ]; then
+  DRIFT=1
+  printf '%s\n' "$mise_drift" | sed 's/^/  /'
+else
+  ok
+fi
+
+# --- uv tool / npm -g ---------------------------------------------------------
+section "uv tool (packages/uv-tools.txt, uv-tools.$OS.txt)"
+compare "$(manifest "$DOTFILES_DIR/packages/uv-tools.txt" "$DOTFILES_DIR/packages/uv-tools.$OS.txt")" \
+  "$(uv tool list 2>/dev/null | awk '/^[^-]/ {print $1}')"
+
+section "npm -g (packages/npm-global.txt, npm-global.$OS.txt)"
+compare "$(manifest "$DOTFILES_DIR/packages/npm-global.txt" "$DOTFILES_DIR/packages/npm-global.$OS.txt")" \
+  "$(mise x node -- npm ls -g --depth=0 --parseable 2>/dev/null | tail -n +2 | sed 's|.*/node_modules/||' | grep -vxE 'npm|corepack' || true)"
+
+# --- 直置きのバイナリ -------------------------------------------------------------
+section "直置きのバイナリ (~/.local/bin ほか / my.installers)"
+known_bins="$(declared '.installers[].bins[]' | lines)"
+direct=""
+for dir in "$HOME/.local/bin" "$HOME/.deno/bin" "$HOME/.cargo/bin" "$HOME/go/bin"; do
+  [ -d "$dir" ] || continue
+  for f in "$dir"/*; do
+    [ -e "$f" ] || [ -L "$f" ] || continue
+    name="$(basename "$f")"
+    target="$(readlink "$f" 2>/dev/null || true)"
+    case "$target" in
+      # uv tool と uv python が置くリンク
+      "$HOME"/.local/share/uv/*) continue ;;
+    esac
+    if printf '%s\n' "$known_bins" | grep -qxF "$name"; then continue; fi
+    if [ -L "$f" ] && [ ! -e "$f" ]; then
+      direct+="${dir/#$HOME/\~}/$name  (リンク切れ)"$'\n'
+    else
+      direct+="${dir/#$HOME/\~}/$name"$'\n'
+    fi
+  done
+done
+missing_bins=""
+while IFS=$'\t' read -r name check; do
+  [ -n "$name" ] || continue
+  check="${check//\$HOME/$HOME}"
+  [ -e "$check" ] || missing_bins+="$name  ($check が無い。home-manager switch で導入)"$'\n'
+done < <(declared '.installers | to_entries[] | [.key, .value.check] | @tsv')
+if [ -z "$direct$missing_bins" ]; then
+  ok
+else
+  DRIFT=1
+  if [ -n "$direct" ]; then printf '%s' "$direct" | sed "s/^/  ${G}+ /;s/\$/${N}/"; fi
+  if [ -n "$missing_bins" ]; then printf '%s' "$missing_bins" | sed "s/^/  ${R}- /;s/\$/${N}/"; fi
+fi
+
+# --- Claude Code の settings.json ------------------------------------------------
+section "\$HOME/.claude/settings.json（config/claude/settings.*.json + secrets.json の生成結果）"
+secrets="$HOME/.config/claude-code/secrets.json"
+[ -f "$secrets" ] || secrets=/dev/null
+expected="$(jq -s '.[0] * .[1] * (.[2] // {})' \
+  "$DOTFILES_DIR/config/claude/settings.base.json" \
+  "$DOTFILES_DIR/config/claude/settings.$OS.json" \
+  "$secrets")"
+mask='if has("env") then .env |= map_values("***") else . end'
+if [ ! -f "$HOME/.claude/settings.json" ]; then
+  note "\$HOME/.claude/settings.json が無い（home-manager switch で生成）"
+elif [ "$(jq -S . <<<"$expected")" = "$(jq -S . "$HOME/.claude/settings.json")" ]; then
+  perm="$(stat -c %a "$HOME/.claude/settings.json" 2>/dev/null || stat -f %Lp "$HOME/.claude/settings.json")"
+  if [ "$perm" = 600 ]; then ok; else note "パーミッションが $perm（600 にする: home-manager switch）"; fi
+else
+  DRIFT=1
+  echo "  Claude Code が書き換えた可能性があります。残したい変更は config/claude/settings.*.json へ（env の値は伏せています）"
+  diff -u --label 宣言 --label 実際 <(jq -S "$mask" <<<"$expected") <(jq -S "$mask" "$HOME/.claude/settings.json") |
+    tail -n +3 | sed 's/^/    /' || true
+fi
+
+# --- リポジトリ -------------------------------------------------------------------
+section "未コミットの変更 (git status)"
+if [ -n "$(git -C "$DOTFILES_DIR" status --porcelain)" ]; then
+  DRIFT=1
+  git -C "$DOTFILES_DIR" status --short | sed 's/^/  /'
+else
+  ok
+fi
+
+# --- 更新できるもの --------------------------------------------------------------
+if [ "$OUTDATED" = 1 ]; then
+  section "flake の入力（nix flake update）"
+  nix flake metadata --json "$DOTFILES_DIR" 2>/dev/null |
+    jq -r '.locks.nodes | to_entries[] | select(.value.locked.lastModified) | "  \(.key): \(.value.locked.lastModified | todate)"'
+  if [ "$OS" = darwin ]; then
+    section "更新可能: Homebrew（brew upgrade --cask）"
+    brew outdated --cask 2>/dev/null | sed 's/^/  /' || true
+  else
+    section "更新可能: apt"
+    apt list --upgradable 2>/dev/null | tail -n +2 | sed 's/^/  /' || true
+  fi
+  section "更新可能: mise（mise upgrade）"
+  mise outdated 2>/dev/null | sed 's/^/  /' || true
+  section "更新可能: uv tool（uv tool upgrade --all）"
+  uv tool list --outdated 2>/dev/null | awk '/^[^-]/' | sed 's/^/  /' || true
+fi
+
+echo
+if [ "$DRIFT" = 0 ]; then
+  echo "宣言と一致しています"
+else
+  echo "差分あり: マシンに合わせるなら宣言（このリポジトリ）を編集、宣言に合わせるなら switch / 手で削除"
+  exit 1
+fi
