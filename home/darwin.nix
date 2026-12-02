@@ -40,15 +40,6 @@
     path+=(/Applications/Obsidian.app/Contents/MacOS)
   '';
 
-  my.installers.herdr = {
-    bins = [
-      "herdr-core"
-      "hc"
-    ];
-    check = "$HOME/.local/bin/herdr-core";
-    install = null; # herdr 自身のインストーラー / アップデーターが入れる
-  };
-
   # Karabiner は設定ファイルを置き換えて保存するので、ディレクトリごとリンクする
   xdg.configFile."karabiner".source =
     config.lib.file.mkOutOfStoreSymlink "${config.my.dotfilesDir}/config/karabiner";

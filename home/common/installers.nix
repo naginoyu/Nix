@@ -42,6 +42,14 @@ in
       check = "$HOME/.local/bin/t3";
       install = null; # T3 Code（Mac は cask、WSL は SSH 接続時）が入れる
     };
+    herdr = {
+      bins = [
+        "herdr-core"
+        "hc"
+      ];
+      check = "$HOME/.local/bin/herdr-core";
+      install = null; # herdr 自身（Mac はアプリ、WSL は mise の herdr）が入れる
+    };
   };
 
   config.home.activation.installers = lib.hm.dag.entryAfter [ "uvTools" ] ''
