@@ -100,14 +100,20 @@ if [ "$OS" = darwin ]; then
   compare "$(declared '.casks[]')" "$(brew list --cask 2>/dev/null)"
 
   section "/Applications (cask + App Store + modules/darwin/manual-apps.nix)"
-  cask_apps="$(brew info --cask --installed --json=v2 2>/dev/null |
-    jq -r '.casks[].artifacts[]? | objects | .app? // empty | .[] | if type == "string" then . else (.target // empty | split("/") | last) end')"
+  # cask が置くアプリ: app 項目、定義中の /Applications/... のパス（pkg 形式の cask）、表示名 + .app
+  cask_apps="$(brew info --cask --installed --json=v2 2>/dev/null | jq -r '
+    .casks[] |
+    (.artifacts[]? | objects | .app? // empty | .[] | if type == "string" then . else (.target // empty | split("/") | last) end),
+    (.. | strings | capture("^/Applications/(?<n>[^/]+)").n),
+    (.name[]? + ".app")')"
   known="$(
     {
       printf '%s\n' "$cask_apps"
       declared '.manual[]'
       echo "Safari.app"
       echo "Utilities"
+      echo "Nix Apps"                  # nix-darwin が作る
+      echo "Karabiner-EventViewer.app" # karabiner-elements の pkg に同梱
     } | lines
   )"
   actual=""
