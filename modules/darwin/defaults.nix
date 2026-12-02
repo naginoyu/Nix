@@ -1,0 +1,40 @@
+{ user, ... }:
+{
+  system.defaults = {
+    finder = {
+      AppleShowAllFiles = true;
+      AppleShowAllExtensions = true;
+      FXPreferredViewStyle = "Nlsv"; # リスト表示
+      ShowStatusBar = true;
+      ShowPathbar = true;
+    };
+
+    NSGlobalDomain = {
+      AppleShowAllExtensions = true;
+      "com.apple.swipescrolldirection" = false; # ナチュラルスクロールをオフ
+    };
+
+    dock = {
+      autohide = false;
+      tilesize = 48;
+      show-recents = false;
+      persistent-apps = [
+        { app = "/Applications/Tailscale.app"; }
+        { app = "/Applications/Parsec.app"; }
+        { app = "/Applications/LINE.app"; }
+        { app = "/Applications/Discord.app"; }
+        { app = "/Applications/Obsidian.app"; }
+        { app = "/Applications/Notion.app"; }
+        { app = "/Applications/Google Chrome.app"; }
+        { app = "/Applications/Ghostty.app"; }
+        { app = "/Applications/Muse.app"; }
+        { app = "/Applications/T3 Code (Beta).app"; }
+        { app = "/Applications/Claude.app"; }
+        { app = "/Applications/Antigravity.app"; }
+        { app = "/Applications/Visual Studio Code.app"; }
+        { app = "/System/Applications/iPhone Mirroring.app"; }
+      ];
+      persistent-others = [ "/Users/${user}/Downloads" ];
+    };
+  };
+}
