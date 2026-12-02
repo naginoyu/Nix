@@ -1,6 +1,14 @@
 # 棚卸し（2026-12-02 時点）
 
-現在の状態と、移行後の置き場所の対応表。nixpkgs のパッケージ名で「要確認」と書いたものは、実装のときに `nix search nixpkgs <name>` で確認する。
+移行前の状態と、移行後の置き場所の対応表。
+
+> **移行は完了済み（2026-12-02）。** この表は移行時の記録として残している。「要確認」だった点の結論:
+> - nixpkgs の名前: `ccusage`、`_7zz`、`poppler-utils`、`resvg`、`wimlib`、`supabase-cli`、`deno` はすべてそのまま使えた。Rust は `rustc` + `cargo`
+> - cask: `stats` はある。`davinci-resolve`、`sideloadly`、DiXiM は無い。`muse` cask は別アプリ（muse.ai）で、手元の Muse は Meta の `com.meta.endo` → いずれも manual-apps
+> - Stats は過去の Brewfile にあったものが消えていたので、cask で入れ直した
+> - t3 は T3 Code（Mac は cask、WSL は SSH 接続時）が入れる。herdr-core / hc は herdr 自身が入れる（`install = null` で確認だけ）
+> - `~/.config/zed` には設定ファイルが無く（会話履歴などだけ）、管理対象にしなかった。ghostty も設定ファイルが無い
+> - Claude Code の skills / commands / hooks は、両ホストともツールが生成したものだけだった（リポジトリには入れていない）
 
 ## Mac（kzmnoMacBook-Air）
 

@@ -20,7 +20,7 @@
 | D6 | リポジトリ | `~/Developer/Nix` → `github.com/naginoyu/Nix` | 両ホストで同じパスにする |
 | D7 | Nix のインストーラー | **公式インストーラー**（マルチユーザー） | nix-darwin が `nix.conf` まで管理でき、構成が単純になる |
 | D8 | シェル | **Mac も WSL も zsh にそろえる**。WSL の bash は最小限の設定だけ残す | シェル設定を共通モジュールに 1 回書けば済む |
-| D9 | Homebrew のお掃除 | 最初は `cleanup = "uninstall"`。落ち着いたら `"zap"` を検討 | `zap` はアプリの設定データまで消すため |
+| D9 | Homebrew のお掃除 | `cleanup = "uninstall"` のまま運用する（`"zap"` にはしない。2026-12-02 に確定） | `zap` は宣言から外しただけのアプリの設定データまで消す。誤って外したときに取り返せなくなるため |
 | D10 | 手で入れたアプリ | cask があるもの（DaVinci Resolve, Sideloadly, Stats など）は**移行の最後に cask へ切り替える** | 入れ直しになるので、最後にまとめて行う |
 | D11 | VS Code 拡張 | **VS Code の Settings Sync に任せる**（Nix では管理しない） | 二重管理を避ける |
 | D12 | Claude Code | **公式インストーラーのまま**（nixpkgs 版は使わない） | 自動で更新でき、nixpkgs 版より新しい |
@@ -143,7 +143,7 @@ WSL の `envdiff` の考え方を両ホストに広げる。宣言とマシン�
 
 | 対象 | 扱い |
 |---|---|
-| `skills/`、`commands/`、`hooks/`、`CLAUDE.md`（作る場合） | `config/claude/` に実体を置き、**`~/.claude/skills` 等のサブディレクトリ単位**で `mkOutOfStoreSymlink` を使ってリンクする（`~/.claude` 全体はリンクしない）。Mac と WSL で共有する |
+| `skills/`、`commands/`、`hooks/` | `config/claude/<subdir>/` に実体を置き、**中のエントリ単位**で `~/.claude/<subdir>/<name>` に `mkOutOfStoreSymlink` でリンクする。Mac と WSL で共有する。`~/.claude/skills/synced`（Anthropic の同期）、`commands/agmsg.md`（agmsg）、`hooks/herdr-agent-state.sh`（herdr）のように**ツールが生成するものはリポジトリに入れず、そのまま残す** |
 | `settings.json` | 下の「生成する」方式で作る |
 | `.credentials.json`、`~/.claude.json`、`history.jsonl`、`projects/`、`sessions/`、`session-env/`、`file-history/`、`plugins/`、`cache/`、`backups/`、`telemetry/` など | **管理しない**（認証情報と状態） |
 | `settings.local.json` | 管理しない |
@@ -166,6 +166,21 @@ WSL の `envdiff` の考え方を両ホストに広げる。宣言とマシン�
 - 今はリポジトリに入れない（`gh/hosts.yml`、`.claude.json`、`~/.claude/.credentials.json`、Claude Code の `secrets.json`、`~/.config/cloudflare`、`.supabase` など）。
 - `programs.gh` は `config.yml` だけを生成し、`hosts.yml`（認証情報）には触れない。なお `config.yml` は Nix ストアへの読み取り専用リンクになるため、`gh config set` や `gh auth login` での `git_protocol` 書き込みは不可となり、設定は `home-manager` 側で管理する。
 - git の credential helper は `gh auth git-credential` を使う（WSL で今 `mise x -- gh` としている部分は、Nix の `gh` を直接使う形に変える）。
+
+## 実装で決めたこと・設計から変えたこと（2026-12-02）
+
+| 項目 | 内容 |
+|---|---|
+| Claude Code のリンク単位 | ディレクトリ単位ではなくエントリ単位にした。Mac の `~/.claude/skills/synced` は Anthropic が同期しており、ディレクトリごとリンクすると壊れるため。今あるものはすべてツールが生成したもので、リポジトリに入れたものは無い |
+| uv tool / npm -g の一覧 | 共通の `uv-tools.txt` に加えて OS 別の `uv-tools.darwin.txt` / `uv-tools.linux.txt` を使えるようにした（browser-use は Mac だけ） |
+| 公式インストーラー | `my.installers` オプション（`bins` / `check` / `install`）にした。drift は `bins` を使って直置きのバイナリを判定する。ツール側が入れるもの（t3, herdr）は `install = null` で確認だけ |
+| mise のランタイム | ホストごとに `programs.mise.globalConfig.tools` を書く（Mac: node latest / python latest、WSL: node lts / herdr）。プロジェクトの `mise.toml`（wol-controller の node 22 など）は drift で参考表示のみ |
+| CLI の置き場所 | 片方のホストにしか無かったものは、そのホストのモジュールに置いた（例: ffmpeg や go は Mac、deno や supabase は WSL）。両方で使うようになったら `home/common/packages.nix` へ移す |
+| WSL の tmux / sqlite3 | tmux は `ubuntu-wsl` メタパッケージの依存なので apt にも残る（自動インストール扱い）。PATH は Nix 版が先。sqlite3 と zip は apt から外した |
+| WSL のシェル初期化 | Nix（`nix-daemon.sh`）、mise の shims（非対話時）、swiftly の `env.sh` は `.zshenv` で読む。`.profile` も同じものを POSIX sh で読める形で持つ |
+| Mac の Tailscale | formula 版のデーモンは未ログインで使われていなかったので、`tailscaled uninstall-system-daemon` で外した |
+| Homebrew の mas | `masApps` があっても `mas` コマンドは残らない（brew bundle が内部で扱う）。drift は App Store アプリを `Contents/_MASReceipt` で判定する |
+| 旧リポジトリ | Mac_dotfiles と WSL_dotfiles は GitHub でアーカイブ済み。Mac_dotfiles のローカルの最終状態は `mac-local-final` ブランチに残した |
 
 ## 未決事項
 
