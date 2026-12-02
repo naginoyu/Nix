@@ -1,0 +1,2 @@
+# uv tool install するもの（Mac と WSL 共通）。OS 固有は uv-tools.darwin.txt / uv-tools.linux.txt
+claude-swap

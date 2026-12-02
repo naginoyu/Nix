@@ -1,0 +1,2 @@
+# uv tool install するもの（Mac のみ）
+browser-use

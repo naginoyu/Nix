@@ -1,0 +1,1 @@
+# npm install -g するもの（Mac と WSL 共通）。npm / corepack は node 同梱なので書かない
