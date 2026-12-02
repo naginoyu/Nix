@@ -150,18 +150,23 @@ fi
 # --- mise ---------------------------------------------------------------------
 section "mise (programs.mise.globalConfig.tools)"
 mise_json="$(cd "$HOME" && mise ls --json 2>/dev/null || echo '{}')"
-mise_drift="$(jq -r --argjson decl "$(declared '.mise')" '
+# 宣言にあるのに入っていないものだけを差分とする
+mise_missing="$(jq -r --argjson decl "$(declared '.mise')" '
   to_entries[] | .key as $t | .value[] |
-  if (.installed and (.source | not)) then
-    "+ \($t)@\(.version)  (グローバルの宣言に無い。プロジェクトの mise.toml で使っていれば問題なし)"
-  elif ((.installed | not) and ($decl | has($t))) then
-    "- \($t)@\(.requested_version // .version)  (未インストール: mise install)"
-  else empty end' <<<"$mise_json")"
-if [ -n "$mise_drift" ]; then
+  select((.installed | not) and ($decl | has($t))) |
+  "- \($t)@\(.requested_version // .version)  (未インストール: mise install)"' <<<"$mise_json")"
+# グローバルの宣言に無いもの（プロジェクトの mise.toml で使うランタイムなど）は参考表示
+mise_other="$(jq -r '
+  to_entries[] | .key as $t | .value[] |
+  select(.installed and (.source | not)) | "\($t)@\(.version)"' <<<"$mise_json" | paste -sd ' ' -)"
+if [ -n "$mise_missing" ]; then
   DRIFT=1
-  printf '%s\n' "$mise_drift" | sed 's/^/  /'
+  printf '%s\n' "$mise_missing" | sed "s/^/  ${R}/;s/\$/${N}/"
 else
   ok
+fi
+if [ -n "$mise_other" ]; then
+  echo "  （参考）プロジェクト側などで使っているもの: $mise_other  不要なら mise prune"
 fi
 
 # --- uv tool / npm -g ---------------------------------------------------------
