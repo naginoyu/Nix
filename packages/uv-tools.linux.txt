@@ -1,0 +1,2 @@
+# uv tool install するもの（WSL のみ）
+claude-swap
