@@ -25,9 +25,7 @@
       "notion-cli"
       "obsidian"
       "parsec"
-      "playcover-community"
       "raycast"
-      "stats" # D10
       "t3-code"
       "tailscale-app" # D5
       "visual-studio-code"
