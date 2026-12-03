@@ -13,7 +13,6 @@
   home.packages = with pkgs; [
     _7zz # sevenzip
     cargo
-    ccusage
     ffmpeg
     go
     imagemagick
