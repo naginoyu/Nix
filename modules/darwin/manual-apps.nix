@@ -34,24 +34,8 @@
       source = "DaVinci Resolve のインストーラーに同梱";
     }
     {
-      path = "Adobe Illustrator 2026";
-      source = "Adobe Creative Cloud から";
-    }
-    {
-      path = "DiXiM Play U.app";
-      source = "https://www.digion.com/dixim-play/";
-    }
-    {
-      path = "DiXiM Play U-1.app";
-      source = "https://www.digion.com/dixim-play/";
-    }
-    {
       path = "Muse.app";
       source = "Meta（com.meta.endo）。cask の muse は別アプリ";
-    }
-    {
-      path = "Sideloadly.app";
-      source = "https://sideloadly.io/";
     }
     {
       path = "pydtcpip-GUI.app";
