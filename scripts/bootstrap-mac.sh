@@ -19,9 +19,24 @@ if ! xcode-select -p >/dev/null 2>&1; then
 fi
 
 # --- Homebrew（中身は nix-darwin が管理する） ------------------------------------------
-if [ ! -x /opt/homebrew/bin/brew ]; then
-  log "install Homebrew"
-  NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+# Apple Silicon は /opt/homebrew、Intel は /usr/local に入る
+if [ "$(uname -m)" = arm64 ]; then
+  if [ ! -x /opt/homebrew/bin/brew ]; then
+    log "install Homebrew"
+    NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  fi
+elif [ ! -x /usr/local/bin/brew ]; then
+  # 公式インストーラーは Intel を拒否する（brew 本体は Tier 3 としてまだ動く）。
+  # インストーラーがすることを手で行う: /usr/local の各ディレクトリを自分の所有にして clone する
+  log "install Homebrew (Intel, manual)"
+  sudo install -d -o "$(whoami)" -g admin -m 0755 \
+    /usr/local/Homebrew /usr/local/Cellar /usr/local/Caskroom /usr/local/Frameworks \
+    /usr/local/bin /usr/local/etc /usr/local/include /usr/local/lib /usr/local/opt \
+    /usr/local/sbin /usr/local/share /usr/local/share/zsh /usr/local/share/zsh/site-functions \
+    /usr/local/var /usr/local/var/homebrew /usr/local/var/homebrew/linked
+  git clone --depth 1 https://github.com/Homebrew/brew.git /usr/local/Homebrew
+  ln -sf /usr/local/Homebrew/bin/brew /usr/local/bin/brew
+  /usr/local/bin/brew update --force --quiet
 fi
 
 # --- Nix（公式インストーラー、D7） ---------------------------------------------------
