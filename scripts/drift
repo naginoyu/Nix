@@ -87,7 +87,7 @@ case "$(uname -s)" in
     ;;
 esac
 
-echo "宣言を評価しています（$CFG）..."
+echo "宣言を評価しています（${CFG}）..."
 DECL="$(nix eval --json "$DOTFILES_DIR#$CFG" --apply "$APPLY")"
 declared() { jq -r "$1" <<<"$DECL"; }
 
@@ -227,7 +227,7 @@ if [ ! -f "$HOME/.claude/settings.json" ]; then
   note "\$HOME/.claude/settings.json が無い（home-manager switch で生成）"
 elif [ "$(jq -S . <<<"$expected")" = "$(jq -S . "$HOME/.claude/settings.json")" ]; then
   perm="$(stat -c %a "$HOME/.claude/settings.json" 2>/dev/null || stat -f %Lp "$HOME/.claude/settings.json")"
-  if [ "$perm" = 600 ]; then ok; else note "パーミッションが $perm（600 にする: home-manager switch）"; fi
+  if [ "$perm" = 600 ]; then ok; else note "パーミッションが ${perm}（600 にする: home-manager switch）"; fi
 else
   DRIFT=1
   echo "  Claude Code が書き換えた可能性があります。残したい変更は config/claude/settings.*.json へ（env の値は伏せています）"
