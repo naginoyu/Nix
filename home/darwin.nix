@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   osConfig,
   pkgs,
   user,
@@ -23,9 +24,16 @@
     wimlib
   ];
 
-  programs.mise.globalConfig.tools = {
-    node = "latest";
-    python = "latest";
+  programs.mise.globalConfig = {
+    tools = {
+      node = "latest";
+      python = "latest";
+    };
+    # Intel Mac は nixpkgs-26.05 固定で mise が古く、Sigstore の証明書更新により
+    # Python の GitHub artifact attestations 検証が失敗するため無効にする
+    settings = lib.mkIf (pkgs.stdenv.hostPlatform.system == "x86_64-darwin") {
+      python.github_attestations = false;
+    };
   };
 
   # Homebrew の場所は nix-darwin が CPU から決める（Apple Silicon: /opt/homebrew、Intel: /usr/local）
