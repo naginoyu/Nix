@@ -61,12 +61,14 @@ fi
 
 # --- nix-darwin -----------------------------------------------------------------
 HOST="$(scutil --get LocalHostName)"
+# Intel Mac は 26.05 に固定した nix-darwin を使う（unstable は x86_64-darwin 非対応）
+if [ "$(uname -m)" = arm64 ]; then DARWIN_INPUT=nix-darwin; else DARWIN_INPUT=nix-darwin-intel; fi
 log "darwin-rebuild switch ($HOST)"
 if command -v darwin-rebuild >/dev/null; then
   sudo -H darwin-rebuild switch --flake "$DOTFILES_DIR#$HOST"
 else
   sudo -H "$NIX" --extra-experimental-features 'nix-command flakes' \
-    run --inputs-from "$DOTFILES_DIR" nix-darwin#darwin-rebuild -- switch --flake "$DOTFILES_DIR#$HOST"
+    run --inputs-from "$DOTFILES_DIR" "$DARWIN_INPUT#darwin-rebuild" -- switch --flake "$DOTFILES_DIR#$HOST"
 fi
 
 # --- 手動で必要な作業 ---------------------------------------------------------------
