@@ -42,7 +42,13 @@ fi
 # --- Nix（公式インストーラー、D7） ---------------------------------------------------
 if [ ! -x "$NIX" ]; then
   log "install Nix"
-  sh <(curl -fsSL https://nixos.org/nix/install) --daemon --yes
+  # Nix 2.36 以降は Intel Mac 版を配布していないので、配布している最後の 2.35.0 を入れる
+  if [ "$(uname -m)" = arm64 ]; then
+    NIX_INSTALL_URL=https://nixos.org/nix/install
+  else
+    NIX_INSTALL_URL=https://releases.nixos.org/nix/nix-2.35.0/install
+  fi
+  sh <(curl -fsSL "$NIX_INSTALL_URL") --daemon --yes
 fi
 
 # --- リポジトリ -------------------------------------------------------------------
