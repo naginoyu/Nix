@@ -70,7 +70,7 @@
           inherit nix-darwin home-manager;
         };
         # Intel（26.05 に固定）
-        "Mac-Pro" = mkMac {
+        "kzmnoMac-Pro" = mkMac {
           system = "x86_64-darwin";
           nix-darwin = nix-darwin-intel;
           home-manager = home-manager-intel;

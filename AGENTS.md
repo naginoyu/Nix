@@ -14,7 +14,7 @@ Mac（nix-darwin）と WSL Ubuntu（home-manager 単体）の環境を、1 つ�
 | ホスト | OS | 管理方法 | flake の出力 | 適用コマンド |
 |---|---|---|---|---|
 | `kzmnoMacBook-Air` | macOS (arm64) | nix-darwin + home-manager（darwin モジュールとして） | `darwinConfigurations."kzmnoMacBook-Air"` | `sudo darwin-rebuild switch --flake ~/Developer/Nix` |
-| `Mac-Pro` | macOS (Intel, x86_64) | 同上。**nixpkgs / nix-darwin / home-manager は 26.05 に固定**（`*-intel` の inputs） | `darwinConfigurations."Mac-Pro"` | 同上 |
+| `kzmnoMac-Pro` | macOS (Intel, x86_64) | 同上。**nixpkgs / nix-darwin / home-manager は 26.05 に固定**（`*-intel` の inputs） | `darwinConfigurations."kzmnoMac-Pro"` | 同上 |
 | `KZM-WIN` | WSL2 Ubuntu 24.04 (x86_64) | home-manager 単体 | `homeConfigurations."kzm@KZM-WIN"` | `home-manager switch --flake ~/Developer/Nix` |
 
 Intel Mac の注意: nixpkgs は 26.11 で x86_64-darwin をやめ、26.05 も 2026 年末でサポートが終わる。Homebrew も公式インストーラーが Intel を拒否するため、`bootstrap-mac.sh` が `/usr/local` に手動で clone する（brew 本体は Tier 3 として 2027 年 9 月ごろまで動く予定）。`nix flake update` しても `*-intel` の inputs は 26.05 のブランチから先には進まない。

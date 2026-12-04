@@ -6,7 +6,7 @@ Mac（nix-darwin）と WSL Ubuntu（home-manager 単体）の環境を、1 つ�
 | ホスト | 管理方法 | 設定の入口 |
 |---|---|---|
 | `kzmnoMacBook-Air`（macOS, arm64） | nix-darwin + home-manager | `hosts/mac/` |
-| `Mac-Pro`（macOS, Intel） | nix-darwin + home-manager（26.05 に固定） | `hosts/mac/` |
+| `kzmnoMac-Pro`（macOS, Intel） | nix-darwin + home-manager（26.05 に固定） | `hosts/mac/` |
 | `KZM-WIN`（WSL2 Ubuntu 24.04） | home-manager 単体 | `hosts/wsl/` |
 
 ## 普段の使い方

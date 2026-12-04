@@ -29,7 +29,7 @@
 | D15 | Claude Code の設定 | **管理する**（詳しくは「Claude Code の設定」の節） | Mac と WSL で skills や hooks を共有したい |
 | D16 | Raycast | **管理しない**（Raycast 自身の書き出し・同期機能を使う） | 設定の形式が非公開で、宣言的に扱えない |
 | D17 | WSL の Node 22（wol-controller 用） | **mise に寄せる**（wol-controller のディレクトリで `mise.toml` に `node = "22"`）。`~/.local/node` と `.bashrc` の PATH の追記は削除 | ランタイムは mise にまとめる（D4） |
-| D18 | Intel Mac（`Mac-Pro`） | **管理対象に加える**。Nix は 26.05 に固定、Homebrew は `/usr/local` に手動で clone する（2026-12-04） | nixpkgs と Homebrew の公式インストーラーが Intel をやめた。CLI と設定は 26.05 のまま、cask は brew が動くうち（2027 年 9 月ごろまで）は使う |
+| D18 | Intel Mac（`kzmnoMac-Pro`） | **管理対象に加える**。Nix は 26.05 に固定、Homebrew は `/usr/local` に手動で clone する（2026-12-04） | nixpkgs と Homebrew の公式インストーラーが Intel をやめた。CLI と設定は 26.05 のまま、cask は brew が動くうち（2027 年 9 月ごろまで）は使う |
 
 ## 全体の構成
 
@@ -56,7 +56,7 @@
 | `nixpkgs` | `nixpkgs-unstable` | Mac と Linux で共通にする（新しいツールの追従を優先） |
 | `nix-darwin` | `master`（`inputs.nixpkgs.follows = "nixpkgs"`） | |
 | `home-manager` | `master`（`inputs.nixpkgs.follows = "nixpkgs"`） | |
-| `nixpkgs-intel`、`nix-darwin-intel`、`home-manager-intel` | `nixpkgs-26.05-darwin`、`nix-darwin-26.05`、`release-26.05` | Intel Mac（`Mac-Pro`）専用。nixpkgs は 26.11 で x86_64-darwin をやめたため、最後に対応している 26.05 に固定する（D18） |
+| `nixpkgs-intel`、`nix-darwin-intel`、`home-manager-intel` | `nixpkgs-26.05-darwin`、`nix-darwin-26.05`、`release-26.05` | Intel Mac（`kzmnoMac-Pro`）専用。nixpkgs は 26.11 で x86_64-darwin をやめたため、最後に対応している 26.05 に固定する（D18） |
 
 安定性を優先したくなったら、nixpkgs をリリースブランチ（`nixpkgs-YY.MM-darwin` / `nixos-YY.MM`）に切り替え、nix-darwin と home-manager も対応するブランチにそろえる。
 
