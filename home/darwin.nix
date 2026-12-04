@@ -1,5 +1,6 @@
 {
   config,
+  osConfig,
   pkgs,
   user,
   ...
@@ -27,17 +28,22 @@
     python = "latest";
   };
 
-  programs.zsh.profileExtra = ''
-    # Homebrew（cask のコマンドと brew 本体）。Nix のパスを隠さないよう後ろに回す
-    if [ -x /opt/homebrew/bin/brew ]; then
-      eval "$(/opt/homebrew/bin/brew shellenv)"
-      path=(''${path:#/opt/homebrew/*})
-      path=(/etc/profiles/per-user/$USER/bin /run/current-system/sw/bin /nix/var/nix/profiles/default/bin $path /opt/homebrew/bin /opt/homebrew/sbin)
-      typeset -U path
-    fi
-    # Obsidian CLI
-    path+=(/Applications/Obsidian.app/Contents/MacOS)
-  '';
+  # Homebrew の場所は nix-darwin が CPU から決める（Apple Silicon: /opt/homebrew、Intel: /usr/local）
+  programs.zsh.profileExtra =
+    let
+      brewPrefix = osConfig.homebrew.prefix;
+    in
+    ''
+      # Homebrew（cask のコマンドと brew 本体）。Nix のパスを隠さないよう後ろに回す
+      if [ -x ${brewPrefix}/bin/brew ]; then
+        eval "$(${brewPrefix}/bin/brew shellenv)"
+        path=(''${path:#${brewPrefix}/*})
+        path=(/etc/profiles/per-user/$USER/bin /run/current-system/sw/bin /nix/var/nix/profiles/default/bin $path ${brewPrefix}/bin ${brewPrefix}/sbin)
+        typeset -U path
+      fi
+      # Obsidian CLI
+      path+=(/Applications/Obsidian.app/Contents/MacOS)
+    '';
 
   # Karabiner は設定ファイルを置き換えて保存するので、ディレクトリごとリンクする
   xdg.configFile."karabiner".source =
