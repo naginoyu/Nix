@@ -62,6 +62,7 @@ in
           pkgs.gzip
           pkgs.coreutils
           pkgs.bash
+          pkgs.perl # shasum（Claude Code のインストーラーが macOS で使う）
         ]
       }:$PATH"
       ${lib.concatStrings (
