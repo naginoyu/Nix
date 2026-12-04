@@ -7,8 +7,6 @@
     ../../modules/darwin/manual-apps.nix
   ];
 
-  nixpkgs.hostPlatform = "aarch64-darwin";
-
   system.primaryUser = user;
   users.users.${user}.home = "/Users/${user}";
 

@@ -11,6 +11,18 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Intel Mac 用。nixpkgs は 26.11 で x86_64-darwin をやめたので、対応している最後の 26.05 に固定する
+    # （26.05 も 2026 年末でサポート終了。以降は更新されない）
+    nixpkgs-intel.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
+    nix-darwin-intel = {
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      inputs.nixpkgs.follows = "nixpkgs-intel";
+    };
+    home-manager-intel = {
+      url = "github:nix-community/home-manager/release-26.05";
+      inputs.nixpkgs.follows = "nixpkgs-intel";
+    };
   };
 
   outputs =
@@ -19,23 +31,50 @@
       nixpkgs,
       nix-darwin,
       home-manager,
+      nixpkgs-intel,
+      nix-darwin-intel,
+      home-manager-intel,
       ...
     }:
     let
       user = "kzm";
       systems = [
         "aarch64-darwin"
+        "x86_64-darwin"
         "x86_64-linux"
       ];
-      forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
+      nixpkgsFor = system: if system == "x86_64-darwin" then nixpkgs-intel else nixpkgs;
+      forAllSystems =
+        f: nixpkgs.lib.genAttrs systems (system: f (nixpkgsFor system).legacyPackages.${system});
+
+      mkMac =
+        {
+          system,
+          nix-darwin,
+          home-manager,
+        }:
+        nix-darwin.lib.darwinSystem {
+          specialArgs = { inherit self user; };
+          modules = [
+            home-manager.darwinModules.home-manager
+            ./hosts/mac
+            { nixpkgs.hostPlatform = system; }
+          ];
+        };
     in
     {
-      darwinConfigurations."kzmnoMacBook-Air" = nix-darwin.lib.darwinSystem {
-        specialArgs = { inherit self user; };
-        modules = [
-          home-manager.darwinModules.home-manager
-          ./hosts/mac
-        ];
+      darwinConfigurations = {
+        # Apple Silicon
+        "kzmnoMacBook-Air" = mkMac {
+          system = "aarch64-darwin";
+          inherit nix-darwin home-manager;
+        };
+        # Intel（26.05 に固定）
+        "Mac-Pro" = mkMac {
+          system = "x86_64-darwin";
+          nix-darwin = nix-darwin-intel;
+          home-manager = home-manager-intel;
+        };
       };
 
       homeConfigurations."kzm@KZM-WIN" = home-manager.lib.homeManagerConfiguration {
