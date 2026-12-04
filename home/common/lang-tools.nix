@@ -8,6 +8,7 @@
 }:
 let
   os = if pkgs.stdenv.hostPlatform.isDarwin then "darwin" else "linux";
+  isIntelDarwin = pkgs.stdenv.hostPlatform.system == "x86_64-darwin";
   readList =
     name:
     let
@@ -26,13 +27,24 @@ in
   home.activation.uvTools = lib.hm.dag.entryAfter [ "miseInstall" ] ''
     if [ -z "''${DRY_RUN:-}" ]; then
       export PATH="${
-        lib.makeBinPath [
-          pkgs.uv
-          pkgs.gawk
-          pkgs.gnugrep
-          pkgs.git
-        ]
-      }:$PATH"
+        lib.makeBinPath (
+          [
+            pkgs.uv
+            pkgs.gawk
+            pkgs.gnugrep
+            pkgs.git
+          ]
+          ++ lib.optionals isIntelDarwin [
+            pkgs.cargo
+            pkgs.rustc
+            pkgs.pkg-config
+          ]
+        )
+      }:$PATH${lib.optionalString isIntelDarwin ":/usr/bin:/bin"}"
+      ${lib.optionalString isIntelDarwin ''
+        # Intel Mac は cryptography などの wheel が無くソースビルドになるため、OpenSSL を参照させる
+        export PKG_CONFIG_PATH="${pkgs.openssl.dev}/lib/pkgconfig''${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+      ''}
       installed="$(uv tool list 2>/dev/null | awk '/^[^-]/ {print $1}')"
       for t in ${lib.escapeShellArgs uvTools}; do
         if ! printf '%s\n' "$installed" | grep -qxF "$t"; then
