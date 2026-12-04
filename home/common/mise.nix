@@ -16,6 +16,16 @@
   # 宣言したランタイムを入れる。ネットワークエラーでも switch は止めない
   home.activation.miseInstall = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     if [ -z "''${DRY_RUN:-}" ]; then
+      export PATH="${
+        lib.makeBinPath [
+          pkgs.gawk
+          pkgs.git
+          pkgs.gnutar
+          pkgs.gzip
+          pkgs.coreutils
+          pkgs.curl
+        ]
+      }:$PATH"
       ${lib.getExe config.programs.mise.package} install --yes \
         || echo "warning: mise install に失敗しました（後で mise install を実行してください）" >&2
     fi
