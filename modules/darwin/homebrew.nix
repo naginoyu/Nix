@@ -16,6 +16,7 @@
       "antigravity"
       "antigravity-cli" # agy。cask が自動更新を管理する
       "azookey"
+      "blender" # Intel Mac では 4.5 LTS が入る（5.x は Apple Silicon のみ）
       "claude"
       "discord"
       "ghostty"
