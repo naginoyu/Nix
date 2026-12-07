@@ -19,7 +19,6 @@
       tilesize = 48;
       show-recents = false;
       persistent-apps = [
-        { app = "/Applications/Tailscale.app"; }
         { app = "/Applications/Parsec.app"; }
         { app = "/Applications/LINE.app"; }
         { app = "/Applications/Discord.app"; }

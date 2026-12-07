@@ -74,5 +74,5 @@ fi
 # --- 手動で必要な作業 ---------------------------------------------------------------
 log "done"
 echo "TODO: App Store にサインイン（masApps のため）してから darwin-rebuild switch を再実行"
-echo "TODO: gh auth login / Tailscale.app にログイン / VS Code の Settings Sync を有効化"
+echo "TODO: gh auth login / sudo tailscale up --ssh / VS Code の Settings Sync を有効化"
 echo "TODO: scripts/drift で manual-apps（手で入れる GUI アプリ）を確認"

@@ -1,6 +1,20 @@
 # Homebrew の中身はこのファイルだけに書く（AGENTS.md）。CLI は Nix で入れる。
-{ lib, pkgs, ... }:
 {
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+{
+  # Tailscale は formula 版の tailscaled を root で常駐させる（D5）。
+  # GUI 版は Tailscale SSH のサーバーになれない。
+  launchd.daemons.tailscaled.serviceConfig = {
+    ProgramArguments = [ "${config.homebrew.prefix}/opt/tailscale/bin/tailscaled" ];
+    RunAtLoad = true;
+    KeepAlive = true;
+    StandardErrorPath = "/var/log/tailscaled.log";
+  };
+
   homebrew = {
     enable = true;
     onActivation = {
@@ -10,7 +24,10 @@
     };
 
     taps = [ ];
-    brews = [ ];
+    brews = [
+      # CLI だが例外的に Homebrew で入れる（D5）。デーモンは上の launchd.daemons で起動する
+      "tailscale"
+    ];
 
     casks = [
       "adobe-creative-cloud"
@@ -28,7 +45,6 @@
       "parsec"
       "raycast"
       "t3-code"
-      "tailscale-app" # D5
       "visual-studio-code"
       "vlc"
     ]

@@ -16,7 +16,7 @@
 | D2 | dotfiles | **chezmoi を廃止**し、home-manager に一本化 | 管理場所を 1 つにする |
 | D3 | WSL | **Ubuntu のまま home-manager を単体で使う**（NixOS-WSL は将来の検討） | リスクが低く、共通モジュールがすぐ使える。Docker と Tailscale は apt のまま |
 | D4 | 言語ランタイム | **Node / Python は mise のまま**。mise 本体は Nix で入れる | プロジェクトごとのバージョン切り替えに慣れているため。devShell は将来の検討 |
-| D5 | Tailscale（Mac） | **cask の `tailscale-app` だけ**。formula 版と自前の launchd デーモンは廃止 | 二重に入っているのを解消する |
+| D5 | Tailscale（Mac） | **formula の `tailscale` だけ**。`tailscaled` は nix-darwin の `launchd.daemons` で起動し、cask の `tailscale-app` は廃止（2026-12-08 に cask 版から変更） | GUI 版は Tailscale SSH のサーバーになれない |
 | D6 | リポジトリ | `~/Developer/Nix` → `github.com/naginoyu/Nix` | 両ホストで同じパスにする |
 | D7 | Nix のインストーラー | **公式インストーラー**（マルチユーザー） | nix-darwin が `nix.conf` まで管理でき、構成が単純になる |
 | D8 | シェル | **Mac も WSL も zsh にそろえる**。WSL の bash は最小限の設定だけ残す | シェル設定を共通モジュールに 1 回書けば済む |

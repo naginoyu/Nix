@@ -46,7 +46,7 @@ Xcode Command Line Tools、Homebrew、Nix を入れ、リポジトリを clone �
 その後の手作業:
 
 - App Store にサインインして、もう一度 `darwin-rebuild switch`（App Store アプリのため）
-- `gh auth login`、Tailscale.app へのログイン、VS Code の Settings Sync の有効化
+- `gh auth login`、`sudo tailscale up --ssh`、VS Code の Settings Sync の有効化
 - `nix run ~/Developer/Nix#drift` で、手で入れる GUI アプリ（`modules/darwin/manual-apps.nix`）を確認
 
 ### WSL
