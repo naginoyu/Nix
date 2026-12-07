@@ -1,4 +1,5 @@
 # Homebrew の中身はこのファイルだけに書く（AGENTS.md）。CLI は Nix で入れる。
+{ lib, pkgs, ... }:
 {
   homebrew = {
     enable = true;
@@ -16,7 +17,6 @@
       "antigravity"
       "antigravity-cli" # agy。cask が自動更新を管理する
       "azookey"
-      "blender" # Intel Mac では 4.5 LTS が入る（5.x は Apple Silicon のみ）
       "claude"
       "discord"
       "ghostty"
@@ -31,7 +31,10 @@
       "tailscale-app" # D5
       "visual-studio-code"
       "vlc"
-    ];
+    ]
+    # Intel Mac の Blender は 4.2 LTS を手で入れる（manual-apps.nix）。
+    # 4.3 以降は Cycles の Metal GPU レンダリングが Apple Silicon 専用になった。
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isAarch64 [ "blender" ];
 
     masApps = {
       Amphetamine = 937984704;
