@@ -35,6 +35,7 @@
       "antigravity-cli" # agy。cask が自動更新を管理する
       "azookey"
       "claude"
+      "codexbar"
       "discord"
       "ghostty"
       "google-chrome"
