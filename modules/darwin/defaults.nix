@@ -1,5 +1,17 @@
-{ user, ... }:
 {
+  lib,
+  pkgs,
+  user,
+  ...
+}:
+{
+  # Mac Pro は 5 分で画面だけを消し、本体はスリープさせない（SSH などを切らないため）。
+  # ノートの Air には適用しない。
+  power.sleep = lib.mkIf pkgs.stdenv.hostPlatform.isx86_64 {
+    display = 5;
+    computer = "never";
+  };
+
   system.defaults = {
     finder = {
       AppleShowAllFiles = true;
