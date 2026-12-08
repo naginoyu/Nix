@@ -52,12 +52,14 @@
           system,
           nix-darwin,
           home-manager,
+          hostModule,
         }:
         nix-darwin.lib.darwinSystem {
           specialArgs = { inherit self user; };
           modules = [
             home-manager.darwinModules.home-manager
             ./hosts/mac
+            hostModule
             { nixpkgs.hostPlatform = system; }
           ];
         };
@@ -68,12 +70,14 @@
         "kzmnoMacBook-Air" = mkMac {
           system = "aarch64-darwin";
           inherit nix-darwin home-manager;
+          hostModule = ./hosts/mac/macbook-air.nix;
         };
         # Intel（26.05 に固定）
         "kzmnoMac-Pro" = mkMac {
           system = "x86_64-darwin";
           nix-darwin = nix-darwin-intel;
           home-manager = home-manager-intel;
+          hostModule = ./hosts/mac/mac-pro.nix;
         };
       };
 

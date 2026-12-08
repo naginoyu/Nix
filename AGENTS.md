@@ -28,6 +28,8 @@ Intel Mac の注意: nixpkgs は 26.11 で x86_64-darwin をやめ、26.05 も 2
 flake.nix / flake.lock   # darwinConfigurations, homeConfigurations, packages/apps.drift, formatter
 hosts/
   mac/default.nix        # nix-darwin のホスト設定（primaryUser, home-manager の読み込み）
+  mac/macbook-air.nix    # kzmnoMacBook-Air だけの設定（DNS）
+  mac/mac-pro.nix        # kzmnoMac-Pro だけの設定（DNS）
   wsl/default.nix        # WSL 用 home-manager の入口
 modules/darwin/
   nix.nix                # nix.settings, gc, optimise
