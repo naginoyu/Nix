@@ -1,10 +1,21 @@
-{ self, user, ... }:
+{
+  self,
+  lib,
+  pkgs,
+  user,
+  ...
+}:
 {
   imports = [
     ../../modules/darwin/nix.nix
     ../../modules/darwin/homebrew.nix
     ../../modules/darwin/defaults.nix
     ../../modules/darwin/manual-apps.nix
+  ];
+
+  # /Applications/Nix Apps に入る。Apple Silicon は homebrew.nix の cask
+  environment.systemPackages = lib.optionals pkgs.stdenv.hostPlatform.isx86_64 [
+    (pkgs.callPackage ../../pkgs/blender-4_2.nix { })
   ];
 
   system.primaryUser = user;

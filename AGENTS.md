@@ -34,6 +34,7 @@ modules/darwin/
   homebrew.nix           # cask / masApps（Homebrew の中身はここだけに書く）
   defaults.nix           # system.defaults（Finder, Dock など）
   manual-apps.nix        # 自動導入できない GUI アプリの一覧（my.manualApps。drift で存在を確認する）
+pkgs/                    # nixpkgs に無いバージョンなどの自前パッケージ（blender-4_2.nix: Intel Mac 用）
 home/
   common/                # Mac と WSL で共通
     default.nix          # my.dotfilesDir、herdr の設定リンク

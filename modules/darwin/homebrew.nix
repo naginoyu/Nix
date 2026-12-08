@@ -49,7 +49,7 @@
       "visual-studio-code"
       "vlc"
     ]
-    # Intel Mac の Blender は 4.2 LTS を手で入れる（manual-apps.nix）。
+    # Intel Mac の Blender は Nix の 4.2 LTS（pkgs/blender-4_2.nix）。
     # 4.3 以降は Cycles の Metal GPU レンダリングが Apple Silicon 専用になった。
     ++ lib.optionals pkgs.stdenv.hostPlatform.isAarch64 [ "blender" ];
 

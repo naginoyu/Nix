@@ -1,6 +1,6 @@
 # cask も App Store も無く、手で入れるしかない GUI アプリの一覧。
 # インストールはしない。scripts/drift が /Applications にあるかを確認する。
-{ lib, pkgs, ... }:
+{ lib, ... }:
 {
   options.my.manualApps = lib.mkOption {
     type = lib.types.listOf (
@@ -40,14 +40,6 @@
     {
       path = "pydtcpip-GUI.app";
       source = "手動ビルド / 配布元から";
-    }
-  ]
-  # Apple Silicon は homebrew.nix の cask で入れる。Intel は Cycles の GPU（Metal + AMD）が
-  # 使える最後の 4.2 LTS に固定する。
-  ++ lib.optionals pkgs.stdenv.hostPlatform.isx86_64 [
-    {
-      path = "Blender.app";
-      source = "https://download.blender.org/release/Blender4.2/（4.2 LTS の最新、macos-x64 の .dmg）";
     }
   ];
 }
