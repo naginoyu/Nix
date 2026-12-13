@@ -45,6 +45,7 @@
       "obsidian"
       "parsec"
       "raycast"
+      "stats"
       "t3-code"
       "visual-studio-code"
       "vlc"
