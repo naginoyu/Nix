@@ -13,8 +13,12 @@
     ../../modules/darwin/manual-apps.nix
   ];
 
-  # /Applications/Nix Apps に入る。Apple Silicon は homebrew.nix の cask
-  environment.systemPackages = lib.optionals pkgs.stdenv.hostPlatform.isx86_64 [
+  # /Applications/Nix Apps に入る（iina は CLI の bin/iina も含む）
+  environment.systemPackages = [
+    pkgs.iina
+  ]
+  # Intel Mac の Blender 4.2 LTS。Apple Silicon は homebrew.nix の cask
+  ++ lib.optionals pkgs.stdenv.hostPlatform.isx86_64 [
     (pkgs.callPackage ../../pkgs/blender-4_2.nix { })
   ];
 
