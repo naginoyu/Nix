@@ -34,8 +34,9 @@
         { app = "/Applications/Parsec.app"; }
         { app = "/Applications/LINE.app"; }
         { app = "/Applications/Discord.app"; }
+        { app = "/System/Applications/Music.app"; }
+        { app = "/Applications/Nix Apps/IINA.app"; }
         { app = "/Applications/Obsidian.app"; }
-        { app = "/Applications/Notion.app"; }
         { app = "/Applications/Google Chrome.app"; }
         { app = "/Applications/Ghostty.app"; }
         { app = "/Applications/Muse.app"; }
@@ -43,7 +44,6 @@
         { app = "/Applications/Claude.app"; }
         { app = "/Applications/Antigravity.app"; }
         { app = "/Applications/Visual Studio Code.app"; }
-        { app = "/System/Applications/iPhone Mirroring.app"; }
       ];
       persistent-others = [ "/Users/${user}/Downloads" ];
     };
