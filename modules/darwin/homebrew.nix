@@ -23,7 +23,12 @@
       cleanup = "uninstall"; # D9
     };
 
-    taps = [ ];
+    # 公式以外の tap。tap 全体は信頼せず、casks に完全名で書いたものだけを信頼する
+    # （nix-darwin が cask ごとに trusted: true を付ける）。
+    taps = [
+      "saffsanity/sill"
+      "stablyai/orca"
+    ];
     brews = [
       # CLI だが例外的に Homebrew で入れる（D5）。デーモンは上の launchd.daemons で起動する
       "tailscale"
@@ -45,6 +50,8 @@
       "obsidian"
       "parsec"
       "raycast"
+      "saffsanity/sill/sill" # Mac のウィンドウを iPhone / iPad に映して操作する
+      "stablyai/orca/orca" # AI エージェント用 IDE。ただの orca は Plotly の別アプリ
       "stats"
       "t3-code"
       "visual-studio-code"

@@ -97,7 +97,8 @@ if [ "$OS" = darwin ]; then
   compare "$(declared '.brews[]')" "$(brew leaves --installed-on-request 2>/dev/null)"
 
   section "Homebrew cask (modules/darwin/homebrew.nix)"
-  compare "$(declared '.casks[]')" "$(brew list --cask 2>/dev/null)"
+  # 公式以外の tap の cask は完全名（user/tap/cask）で宣言するので、完全名で比べる
+  compare "$(declared '.casks[]')" "$(brew list --cask --full-name 2>/dev/null)"
 
   section "/Applications (cask + App Store + modules/darwin/manual-apps.nix)"
   # cask が置くアプリ: app 項目、定義中の /Applications/... のパス（pkg 形式の cask）、表示名 + .app
