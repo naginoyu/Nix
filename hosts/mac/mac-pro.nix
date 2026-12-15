@@ -8,4 +8,7 @@
     "192.168.0.124"
     "100.72.111.82"
   ];
+
+  # Parsec の App Nap を無効にする（ウィンドウが隠れていても macOS に処理を抑制させない）。
+  system.defaults.CustomUserPreferences."tv.parsec.www".NSAppSleepDisabled = true;
 }
