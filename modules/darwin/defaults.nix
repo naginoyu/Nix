@@ -41,6 +41,7 @@
         { app = "/Applications/Ghostty.app"; }
         { app = "/Applications/Muse.app"; }
         { app = "/Applications/T3 Code (Beta).app"; }
+        { app = "/Applications/Orca.app"; }
         { app = "/Applications/Claude.app"; }
         { app = "/Applications/Antigravity.app"; }
         { app = "/Applications/Visual Studio Code.app"; }
