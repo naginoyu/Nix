@@ -32,6 +32,10 @@ cd ~/Developer/Nix && nix flake update   # → build → switch → flake.lock �
 
 何かを追加するときは、AGENTS.md の「パッケージをどこに追加するか」に従う（CLI は nixpkgs、Mac の GUI アプリは cask、ランタイムは mise …）。
 
+## 自動更新（Mac）
+
+両 Mac では launchd デーモン `nix-auto-upgrade`（`modules/darwin/auto-upgrade.nix`）が 30 分ごとに `~/Developer/Nix` で `git fetch` → `git pull --ff-only` → `darwin-rebuild switch` を実行する（間隔は `my.autoUpgrade.intervalMinutes`）。作業ツリーが dirty、または fast-forward できないときはスキップし、ビルドや switch が失敗したら現世代のまま残る。`flake.lock` は更新しない。ログは `/var/log/nix-auto-upgrade.log`。止めるには `sudo launchctl bootout system/org.nixos.nix-auto-upgrade`（再度の switch で復活する）、恒久的には `my.autoUpgrade.enable = false` にして switch する。
+
 ## 新しいマシンを作る
 
 ### Mac

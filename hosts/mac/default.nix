@@ -11,6 +11,7 @@
     ../../modules/darwin/homebrew.nix
     ../../modules/darwin/defaults.nix
     ../../modules/darwin/manual-apps.nix
+    ../../modules/darwin/auto-upgrade.nix
   ];
 
   # /Applications/Nix Apps に入る（iina は CLI の bin/iina も含む）
@@ -21,6 +22,8 @@
   ++ lib.optionals pkgs.stdenv.hostPlatform.isx86_64 [
     (pkgs.callPackage ../../pkgs/blender-4_2.nix { })
   ];
+
+  my.autoUpgrade.enable = true;
 
   system.primaryUser = user;
   users.users.${user}.home = "/Users/${user}";
